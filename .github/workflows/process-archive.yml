@@ -1,0 +1,96 @@
+name: Assemble and inspect asset archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'alchemical_cloche_shop_pack.*'
+      - '.github/workflows/process-archive.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Assemble, verify and sort archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat alchemical_cloche_shop_pack.001 alchemical_cloche_shop_pack.002 alchemical_cloche_shop_pack.003 alchemical_cloche_shop_pack.004 alchemical_cloche_shop_pack.005 alchemical_cloche_shop_pack.006 > alchemical_cloche_shop_pack.zip
+          python3 - <<'PY'
+          import os, zipfile, zlib, pathlib, csv, shutil
+          src = pathlib.Path("alchemical_cloche_shop_pack.zip")
+          expected_size = 149715892
+          expected_crc = 0x673B2AD6
+          actual_size = src.stat().st_size
+          crc = 0
+          with src.open("rb") as f:
+              for block in iter(lambda: f.read(1024 * 1024), b""):
+                  crc = zlib.crc32(block, crc)
+          crc &= 0xffffffff
+          if actual_size != expected_size:
+              raise SystemExit(f"SIZE MISMATCH: expected {expected_size}, got {actual_size}")
+          if crc != expected_crc:
+              raise SystemExit(f"CRC32 MISMATCH: expected {expected_crc:08X}, got {crc:08X}")
+          print(f"Archive verified: {actual_size} bytes, CRC32={crc:08X}")
+          with zipfile.ZipFile(src) as z:
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP CRC ERROR in member: {bad}")
+              entries = [i for i in z.infolist() if not i.is_dir()]
+              out = pathlib.Path("organized")
+              if out.exists():
+                  shutil.rmtree(out)
+              out.mkdir()
+              rows = []
+              for i in entries:
+                  p = pathlib.PurePosixPath(i.filename)
+                  if p.is_absolute() or ".." in p.parts:
+                      rows.append((i.filename, i.file_size, "REJECTED unsafe path"))
+                      continue
+                  ext = p.suffix.lower()
+                  if ext in {".png",".jpg",".jpeg",".webp",".gif",".bmp",".tif",".tiff",".svg",".ico"}: category = "images"
+                  elif ext in {".fbx",".obj",".glb",".gltf",".blend",".stl",".dae",".3ds",".mtl"}: category = "3d-models"
+                  elif ext in {".wav",".mp3",".ogg",".flac",".m4a",".aac"}: category = "audio"
+                  elif ext in {".ttf",".otf",".woff",".woff2"}: category = "fonts"
+                  elif ext in {".txt",".md",".pdf",".doc",".docx",".rtf",".csv",".json",".xml",".html",".htm"}: category = "documents-data"
+                  elif ext in {".mp4",".mov",".webm",".avi"}: category = "video"
+                  elif ext in {".zip",".7z",".rar",".gz",".tar"}: category = "nested-archives"
+                  else: category = "other"
+                  target = out / category / pathlib.Path(*p.parts)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  with z.open(i) as r, target.open("wb") as w:
+                      shutil.copyfileobj(r, w)
+                  rows.append((i.filename, i.file_size, category))
+              with open("inventory.csv","w",newline="",encoding="utf-8-sig") as f:
+                  w=csv.writer(f); w.writerow(["original_path","size_bytes","category"]); w.writerows(rows)
+              with open("ARCHIVE_REPORT.md","w",encoding="utf-8") as f:
+                  counts={}
+                  for _,_,c in rows: counts[c]=counts.get(c,0)+1
+                  f.write("# Archive inspection report\\n\\n")
+                  f.write(f"- Archive size: {actual_size} bytes\\n- CRC32: {crc:08X}\\n- ZIP entries: {len(z.infolist())}\\n- Files: {len(entries)}\\n- ZIP integrity: passed\\n\\n")
+                  f.write("## Files by category\\n")
+                  for c,n in sorted(counts.items()): f.write(f"- {c}: {n}\\n")
+                  f.write("\\nSee inventory.csv for every original path and category. Files are grouped by type under organized/.\\n")
+          PY
+
+      - name: Package organized files and report
+        run: |
+          zip -qr organized-assets.zip organized inventory.csv ARCHIVE_REPORT.md
+
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-cloche-shop-pack-organized
+          path: |
+            organized-assets.zip
+            ARCHIVE_REPORT.md
+            inventory.csv
+          if-no-files-found: error
+          retention-days: 30
