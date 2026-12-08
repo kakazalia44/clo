@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17100d"><title>Алхимическая лавка: Клоши</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+<header class="topbar"><div class="brand">АЛХИМИЧЕСКАЯ ЛАВКА <b>КЛОШИ</b></div><div class="screen-title" id="screenTitle">Лавка</div></header>
+<main id="screen" class="screen"></main>
+<section class="currency-bar" aria-label="Валюты">
+<div class="currency"><span>🌭</span><b id="barter">20</b></div>
+<div class="currency"><span>📜</span><b id="papers">15</b></div>
+<div class="currency"><span class="coin-mini">К</span><b id="kloshoin">1000</b></div>
+<div class="currency"><span>💎</span><b id="diamonds">1</b></div>
+</section>
+<nav class="bottom-nav">
+<button data-screen="shop" class="active">🏚️<small>Лавка</small></button>
+<button data-screen="portal">🌀<small>Портал</small></button>
+<button data-screen="bag">🎒<small>Сумка</small></button>
+<button data-screen="map">🗺️<small>Карта</small></button>
+</nav>
+</div>
+<div id="modalRoot"></div>
+<script src="game.js"></script>
+</body></html>
