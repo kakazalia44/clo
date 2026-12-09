@@ -24,3 +24,7 @@ select{width:100%;padding:9px;margin:4px 0 10px;background:#302018;color:#f1dfc4
 .bottom-nav button{font-size:27px}
 .ico{width:46px;height:46px;margin-right:10px;padding:2px;border-radius:10px;background:radial-gradient(circle,#6a4c36 0%,#2b1c13 80%)}
 .flying-part img{width:76px;height:76px}.flying-part small{font-size:10px}
+
+.flying-part{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;-webkit-tap-highlight-color:transparent}
+.flying-part img{width:150px;height:150px;filter:drop-shadow(0 8px 9px #000b)}
+.flying-part small{display:none}
