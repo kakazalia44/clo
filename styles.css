@@ -16,3 +16,11 @@
 .flying-part{display:flex;flex-direction:column;align-items:center;padding:6px 8px;border-radius:14px}.flying-part img{width:54px;height:54px;object-fit:contain;pointer-events:none}.flying-part small{font-size:9px}
 select{width:100%;padding:9px;margin:4px 0 10px;background:#302018;color:#f1dfc4;border:1px solid #785337;border-radius:8px;font:inherit}
 #ver{font-size:9px;opacity:.55;margin-left:4px}
+
+.currency-bar{grid-template-columns:repeat(5,1fr);gap:4px;padding:5px 4px}
+.currency{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 1px;min-width:0}
+.currency .coin-art{width:46px;height:46px;padding:3px;border-radius:50%;background:radial-gradient(circle,#7a583c 0%,#2f2016 78%);box-shadow:0 0 0 1px #8a6240}
+.currency b{font-size:14px;line-height:1}
+.bottom-nav button{font-size:27px}
+.ico{width:46px;height:46px;margin-right:10px;padding:2px;border-radius:10px;background:radial-gradient(circle,#6a4c36 0%,#2b1c13 80%)}
+.flying-part img{width:76px;height:76px}.flying-part small{font-size:10px}
