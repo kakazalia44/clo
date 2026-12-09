@@ -96,3 +96,17 @@ select{width:100%;padding:9px;margin:4px 0 10px;background:#302018;color:#f1dfc4
 .td-smoke{position:absolute;width:9%;aspect-ratio:1;margin-left:-4.5%;border-radius:50%;background:radial-gradient(#e8e2d8cc,#9a948a66 55%,#0000 72%);opacity:0;pointer-events:none;animation:tdSmoke 5.1s linear var(--dl,0s) infinite}
 @keyframes tdSmoke{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:.75}100%{opacity:0;transform:translate(60%,-330%) scale(1.9)}}
 @media(prefers-reduced-motion:reduce){.td-p,.td-p img,.td-smoke{animation:none!important}.td-p.pop,.td-p.slide{display:none}}
+
+/* ===== v0.4.1: валюты крупнее и ниже, зум карты, орбиты за домом ===== */
+.currency-bar{padding:3px 4px;gap:2px}
+.currency{position:relative;padding:2px 0 0;border:0;background:none;gap:0}
+.currency .coin-art{width:60px;height:60px;padding:0;border-radius:0;background:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 2px 3px #000b)}
+.currency b{position:absolute;left:50%;bottom:0;transform:translateX(-50%);min-width:30px;text-align:center;padding:2px 6px;border:1px solid #8a6240;border-radius:9px;background:#140d0ae6;font-size:12px;color:#f3d9a4}
+.screen.map-on{display:flex;flex-direction:column;overflow:hidden;padding:8px}
+.td-wrap{position:relative;flex:1;min-height:0}
+.td-view{position:absolute;inset:0;overflow:auto;border:1px solid #553923;border-radius:10px;touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:none}.td-view::-webkit-scrollbar{display:none}
+.td-view .td-scene{width:100%;border:0;border-radius:0;overflow:hidden;flex:none}
+.td-zoom{position:absolute;right:8px;top:8px;z-index:50;display:flex;flex-direction:column;gap:6px}
+.td-zoom button{width:36px;height:36px;border-radius:50%;border:1px solid #bd8c4c;background:#21150edd;color:#f3d9a4;font-size:22px;line-height:1;padding:0}
+.td-p.orb{animation:tdOx var(--d,14s) ease-in-out var(--dl,0s) infinite alternate,tdZ var(--d,14s) linear calc(var(--dl,0s) - var(--d,14s)/2) infinite alternate}
+@keyframes tdZ{0%,49.9%{z-index:-1}50%,100%{z-index:5}}
