@@ -110,3 +110,6 @@ select{width:100%;padding:9px;margin:4px 0 10px;background:#302018;color:#f1dfc4
 .td-zoom button{width:36px;height:36px;border-radius:50%;border:1px solid #bd8c4c;background:#21150edd;color:#f3d9a4;font-size:22px;line-height:1;padding:0}
 .td-p.orb{animation:tdOx var(--d,14s) ease-in-out var(--dl,0s) infinite alternate,tdZ var(--d,14s) linear calc(var(--dl,0s) - var(--d,14s)/2) infinite alternate}
 @keyframes tdZ{0%,49.9%{z-index:-1}50%,100%{z-index:5}}
+
+/* v0.4.2: слои сцены не должны выходить выше окон (модалка z-index 20) */
+.td-wrap{isolation:isolate}
