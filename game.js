@@ -1,5 +1,5 @@
 // Единый источник названия и версии. CI берёт отсюда версию APK (см. docs/PROJECT_LOG.md).
-const GAME={name:"Алхимическая лавка: Клоши",version:"0.3.0"};
+const GAME={name:"Алхимическая лавка: Клоши",version:"0.3.1"};
 document.title=GAME.name;{const v=document.getElementById("ver");if(v)v.textContent="v"+GAME.version}
 const PARTS={zombie:["Гнилой палец зомби","Зуб зомби","Лоскут кожи со швами","Глаз в банке","Оторванное ухо зомби"],vampire:["Клык вампира","Лоскут плаща вампира","Перстень с рубином","Сфера чёрной крови","Голова летучей мыши"]};
 const VESSELS=["Янтарная склянка с глазом","Зелёная двойная колба","Синяя витая ампула с биркой","Склянка с проволокой и черепом","Голубая ампула со спиралью","Красная колба с сургучом"];
@@ -42,9 +42,9 @@ const KL_LOTS={
 "Сфера чёрной крови":["Донор_Не_Спрашивай","Чёрная кровь, группа не определена. Самовывоз."],
 "Голова летучей мыши":["Мышь_Без_Тела","Голова мыши. Туловище продано отдельно."]
 };
-const KL_ART={id:"Трусы чёрные кружевные (б/у)",emoji:"🩲",seller:"Анжела_Из_Склепа",desc:"Чёрные, кружевные, одни. Носились на собрании жильцов, не стираны с 2019 года: это часть ауры. Торг уместен, но не будет.",price:99};
+const KL_ART={id:"Трусы чёрные кружевные (б/у)",seller:"Анжела_Из_Склепа",desc:"Чёрные, кружевные, одни. Носились на собрании жильцов, не стираны с 2019 года: это часть ауры. Торг уместен, но не будет.",price:99};
 const KL_PRICE=10;
-const ARTI={[KL_ART.id]:KL_ART.emoji};
+const ARTI={};ICON[KL_ART.id]="assets/art/panties_framed.webp";
 const SITES=[
 {id:"klosito",ico:"🛒",name:"Клошито"},
 {id:"klozon",ico:"📦",name:"Клозон",err:["Клозон","Ошибка 404: ваша посылка где-то между мирами. Ожидайте в прошлый вторник."]},
@@ -73,7 +73,7 @@ function klLot(img,art,title,seller,desc,price,stock,btn){return `<div class="lo
 function klositoWin(){
  const k=state.klosito,c=state.currency;
  const soldArt=k.panties<1;
- const art=klLot(`<span>${KL_ART.emoji}</span>`,true,KL_ART.id,KL_ART.seller,KL_ART.desc,money("kloshoin",KL_ART.price),soldArt?"":"В наличии: 1",`<button class="pc-btn buy" data-pc="buyart" ${soldArt?"disabled":""}>${soldArt?"Продано":"Купить"}</button>`);
+ const art=klLot(`<img src="${ICON[KL_ART.id]}" alt="">`,true,KL_ART.id,KL_ART.seller,KL_ART.desc,money("kloshoin",KL_ART.price),soldArt?"":"В наличии: 1",`<button class="pc-btn buy" data-pc="buyart" ${soldArt?"disabled":""}>${soldArt?"Продано":"Купить"}</button>`);
  const parts=k.offer.map((o,i)=>{const d=KL_LOTS[o.name];const sold=o.stock<1;return klLot(`<img src="${ICON[o.name]}" alt="">`,false,o.name,d[0],d[1],money("papers",KL_PRICE)+" за 1 шт.",sold?"":"В наличии: "+o.stock,`<button class="pc-btn buy" data-pc="buy:${i}" ${sold?"disabled":""}>${sold?"Продано":"Купить"}</button>`)}).join("");
  return `<div class="pc-win"><div class="pc-title"><span>Клошито — Клошплорер 98</span><button class="pc-x" data-pc="desk" aria-label="Закрыть">✕</button></div><div class="pc-addr">http://klosito.kl/лоты</div><div class="pc-body"><div class="kl-head"><span class="kl-logo"><i>К</i><i>л</i><i>о</i><i>ш</i><i>и</i><i>т</i><i>о</i></span><small>Объявления, которые лучше не читать</small></div><div class="kl-wallet">Кошелёк: <span class="price">${money("kloshoin",c.kloshoin)}</span><span class="price">${money("papers",c.papers)}</span></div>${pcMsg?`<div class="pc-msg">${pcMsg}</div>`:""}<h4 class="kl-sec">Артефакты</h4>${art}<h4 class="kl-sec">Свежее: части существ</h4>${parts}<button class="pc-btn" data-pc="reroll">Обновить ленту</button></div></div>`}
 function drawPC(){

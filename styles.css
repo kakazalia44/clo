@@ -67,3 +67,5 @@ select{width:100%;padding:9px;margin:4px 0 10px;background:#302018;color:#f1dfc4
 .pc-dlg{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:min(86%,340px);background:#c9b79a;border:2px solid;border-color:#fff3d6 #3a2c1e #3a2c1e #fff3d6;box-shadow:4px 4px 0 #000b;padding-bottom:10px;text-align:center}
 .pc-dlg-body{display:flex;gap:10px;align-items:center;text-align:left;padding:12px;font-size:13px;line-height:1.4}.pc-dlg-body b{font-size:30px}.pc-dlg-body p{margin:0}
 .ico-emoji{display:inline-grid;place-items:center;font-size:26px}
+
+.lot.art{grid-template-columns:96px 1fr}.lot.art .lot-img{width:96px;height:96px;background:#e6dcc4}
