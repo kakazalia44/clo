@@ -1,5 +1,5 @@
 // Единый источник названия и версии. CI берёт отсюда версию APK (см. docs/PROJECT_LOG.md).
-const GAME={name:"Алхимическая лавка: Клоши",version:"0.3.1"};
+const GAME={name:"Алхимическая лавка: Клоши",version:"0.4.0"};
 document.title=GAME.name;{const v=document.getElementById("ver");if(v)v.textContent="v"+GAME.version}
 const PARTS={zombie:["Гнилой палец зомби","Зуб зомби","Лоскут кожи со швами","Глаз в банке","Оторванное ухо зомби"],vampire:["Клык вампира","Лоскут плаща вампира","Перстень с рубином","Сфера чёрной крови","Голова летучей мыши"]};
 const VESSELS=["Янтарная склянка с глазом","Зелёная двойная колба","Синяя витая ампула с биркой","Склянка с проволокой и черепом","Голубая ампула со спиралью","Красная колба с сургучом"];
@@ -18,7 +18,7 @@ document.querySelectorAll(".bottom-nav button").forEach(b=>b.addEventListener("c
 function title(t){$("#screenTitle").textContent=t}
 function render(){const root=$("#screen"),s=state.screen,T={shop:["Лавка",shop],portal:["Портал",portal],lab:["Лаба",labScreen],vault:["Склад",bag],map:["Карта",map]},[t,f]=T[s]||T.shop;if(s!=="portal")stopPortal();title(t);root.className="screen"+(s==="shop"?" shop-on":"");root.innerHTML=f();bind()}
 function shop(){return `<div class="stage-wrap"><div class="stage"><img class="layer bg" src="assets/shop/bg.webp" alt="Полки лавки"><img class="layer owner" src="assets/shop/owner.webp" alt="Хозяин лавки"><div class="deal"><button class="frame" data-action="trade"><img src="assets/ui/05_char_graveyard_keeper.webp" alt="Посетитель"></button><button class="frame" data-action="trade"><img src="assets/ui/03_item_cloche_black_bag.webp" alt="Предмет"></button></div><img class="layer counter" src="assets/shop/counter.webp" alt="Прилавок"><button class="chip" style="left:4%;bottom:5%" data-action="lab">⚗️ Лаба</button><button class="chip" style="right:4%;bottom:5%" data-action="computer">🖥️ Клошито</button><button class="chip" style="right:4%;top:2%" data-action="collection">📖 Коллекция</button></div></div>`}
-function map(){return `<h2 class="section-title">Выберите место для сбора частей</h2><div class="grid"><button class="tile" data-action="portal-zombie"><strong>🧟 Гнилые топи</strong><span>Портал зомби · 5 видов частей</span></button><button class="tile" data-action="portal-vampire"><strong>🦇 Заброшенный чертог</strong><span>Портал вампиров · 5 видов частей</span></button></div><div class="panel" style="margin-top:12px"><b>📖 Коллекция клошей</b><p class="muted">Неоткрытые существа скрыты чёрным силуэтом с вопросительным знаком.</p><button class="secondary" data-action="collection">Открыть коллекцию</button></div>`}
+function map(){return `<div class="map-tools"><button class="secondary" data-action="portal-zombie">🧟 Гнилые топи</button><button class="secondary" data-action="portal-vampire">🦇 Чертог</button><button class="secondary" data-action="collection">📖 Коллекция</button></div>${tdScene()}`}
 function bag(){const rows=[["Пустые клоши",state.bag.emptyCloche]];for(const [n,q] of Object.entries(state.bag.vessels))rows.push([n,q]);for(const kind of ["zombie","vampire"])for(const n of PARTS[kind])rows.push([n,state.bag.parts[n]||0]);rows.push(["💩 Мусор",state.bag.trash]);for(const [n,q] of Object.entries(state.bag.cloches))rows.push([n,q]);for(const [n,q] of Object.entries(state.bag.artifacts||{}))rows.push(["🌟 "+n,q]);return `<h2 class="section-title">Склад</h2><div class="tabs"><button class="secondary" data-action="collection">📖 Коллекция</button><button class="secondary" data-action="lab">⚗️ В лабораторию</button></div><div class="panel">${rows.map(([n,q])=>`<div class="item-row"><span>${ico(n)}${n}</span><span><b class="qty">${q}</b> ${n.startsWith("Клош ")&&q>0?`<button class="secondary" data-action="disassemble" data-name="${n}">Разобрать</button>`:""}</span></div>`).join("")}</div>`}
 function portal(){const kind=state.portalKind||"zombie";return `<div class="portal-head"><div><h2 class="section-title">${kind==="zombie"?"Гнилые топи":"Заброшенный чертог"}</h2><div class="muted">Нажимайте на пролетающие части</div></div><button class="secondary" data-action="map">К карте</button></div><div class="portal-field ${kind==="vampire"?"vampire":""}" id="portalField"><div class="empty">Нажмите «Начать сбор»</div></div><div style="display:flex;justify-content:center;gap:10px;margin-top:10px"><button class="primary" data-action="startPortal">Начать сбор · 25 сек.</button><b id="portalTimer" class="qty"></b></div>`}
 function collection(){return `<h2 class="section-title">Коллекция клошей</h2><div class="collection-grid">${["zombie","vampire"].map(k=>{const open=state.collection[k];return `<div class="collect-card"><div class="${open?"":"silhouette"}">${k==="zombie"?"🧟":"🧛"}</div><div class="unknown">${open?(k==="zombie"?"Клош зомби":"Клош вампир"):"?"}</div><small>${open?"Открыт":"Ещё не найден"}</small></div>`}).join("")}</div>`}
@@ -84,4 +84,54 @@ function drawPC(){
  const root=$("#modalRoot");
  root.innerHTML=`<div class="pc">${desk}${win}${dlg}<div class="pc-task"><button class="pc-btn" data-pc="off">⏻ Выключить</button>${pcView==="klosito"?'<span class="pc-tab">Клошито</span>':""}<span class="pc-clock">${pcClock()}</span></div></div>`;
  root.querySelector(".pc").addEventListener("click",e=>{const b=e.target.closest("[data-pc]");if(!b||b.disabled)return;const [k,v]=b.dataset.pc.split(":");pcAct(k,v)})}
+/* ===== v0.4.0: торговая местность на карте ===== */
+const TD_DIR="assets/trading_district/";
+/* x,y — точка низа здания на сцене (%), w — ширина здания (% сцены).
+   props: [файл, x%, y%, w% (от ширины здания), эффект, длит. с, задержка с, доп.] — x,y считаются по исходной (не зеркальной) картинке */
+const TD=[
+{id:"socks",name:"Носочная мануфактура",x:24,y:19.5,w:29,flip:false,props:[
+ ["sock_1",5,62,8,"sw",3.1,0],["sock_4",11,65,8,"sw",2.7,-1],["sock_5",17,68,8,"sw",3.4,-2],
+ ["sock_2",84,60,7,"sw",3.3,-.5],["sock_3",89,62,7,"sw",2.9,-1.7],["sock_6",94,64,7,"sw",3.6,-2.4]]},
+{id:"sausage",name:"Колбасный завод",x:76,y:34,w:36,flip:false,props:[
+ ["sausage_1",6,66,6,"sw",3.2,0],["sausage_2",12,67,6,"sw",2.8,-1],["sausage_3",18,68,6,"sw",3.5,-2],
+ ["sausage_5",36,74,6,"sw",3,-1.4],["sausage_6",44,76,6,"sw",3.3,-.6],["sausage_4",87,60,8,"sw",2.4,-.8,"a:14deg"]],
+ smoke:[61,4]},
+{id:"bourse",name:"Биржа туалетной бумаги",x:23,y:48,w:33,flip:false,props:[
+ ["paper_5",36,29,9,"sw",3.6,0,"a:6deg"],["paper_6",64,29,10,"sw",4.1,-1.5,"a:7deg"],
+ ["paper_1",17,35,9,"rock",4.2,0],["paper_2",80,45,9,"rock",5,-2],["paper_3",93,36,8,"rock",4.6,-1],["paper_4",49,2,6,"rock",3.8,-.7]]},
+{id:"gems",name:"Дом камней",x:80,y:58,w:33,flip:true,props:[
+ ["gem_1",8,90,7,"glint",3.2,0],["gem_2",24,98,6,"glint",2.6,-1],["gem_3",58,99,6,"glint",3.6,-.4],
+ ["gem_4",90,88,6,"glint",2.9,-2],["gem_5",40,102,6,"glint",3.3,-1.2],["gem_6",76,100,6,"glint",3.9,-2.6]]},
+{id:"mint",name:"Монетный дом",x:19,y:77,w:33,flip:false,props:[
+ ["coin_1",66,14,6,"pop",9,0],["coin_3",66,14,6,"pop",9,-3],["coin_4",66,14,6,"pop",9,-6],
+ ["coin_2",78,58,13,"flip",3.4,0],["coin_5",58,56,5,"slide",7,0],["coin_6",58,56,5,"slide",7,-3.5]],
+ smoke:[66,14]},
+{id:"surprise",name:"Дом сюрпризов",x:78,y:83,w:31,flip:false,orbit:true,props:[
+ ["sur_hourglass",50,50,10,"orb",14,0,"rx:62;ry:34"],["sur_umbrella",50,50,12,"orb",17,-4,"rx:70;ry:30"],
+ ["sur_key",50,50,9,"orb",12,-7,"rx:58;ry:40"],["sur_ball",50,50,10,"orb",19,-2,"rx:74;ry:36"],
+ ["sur_coffin",50,50,12,"orb",23,-9,"rx:66;ry:28"],["sur_lantern",50,50,8,"orb",15,-5,"rx:56;ry:44"],
+ ["sur_mask",50,50,10,"orb",21,-12,"rx:72;ry:42"],["sur_bottle",50,50,7,"orb",16,-10,"rx:64;ry:38"],
+ ["sur_spider",50,50,12,"orb",26,-14,"rx:68;ry:32"]]}
+];
+/* множители размера предметов по типу эффекта: подгонка масштаба без правки каждого предмета */
+const TD_SCALE={sw:1.4,rock:1.35,glint:1.45,pop:1.9,slide:1.9,flip:1.5,orb:1.8};
+const TD_TEXT={
+socks:"Носочная мануфактура. Принимает носки и выдаёт взамен то, чего не жалко. Сейчас закрыта: у мастера один носок потерялся, ищет по всему цеху.",
+sausage:"Колбасный завод-коптильня. Здесь коптят всё, что подозрительно пахнет. Витрина пока пуста, но труба дымит с самого утра.",
+bourse:"Биржа ценных бумаг. Курс туалетной бумаги сегодня растёт. Брокеры просят не шуметь: рулоны нервничают.",
+gems:"Дом камней. Каждый камень стоит дороже предыдущего. Охранник уверяет, что кристаллы растут сами и их не крадут.",
+mint:"Монетный дом. Печатает Клошкоины круглосуточно. Качество не гарантируется, зато звон отличный.",
+surprise:"Дом сюрпризов. Внутри что-то есть. Предметы вокруг дома уже вылетели оттуда и возвращаться не собираются. Вход пока закрыт."};
+function tdProp(b,pr){
+ const [f,x,y,w0,fx,d,dl,ex]=pr,o={},w=+(w0*(TD_SCALE[fx]||1)).toFixed(1);
+ if(ex)ex.split(";").forEach(t=>{const [k,v]=t.split(":");o[k]=v});
+ const px=b.flip&&fx!=="orb"?100-x:x;
+ const v=`--d:${d}s;--dl:${dl}s;${o.a?`--a:${o.a};`:""}${o.rx?`--rx:${(o.rx/w*100).toFixed(0)}%;--ry:${(o.ry/w*100).toFixed(0)}%;`:""}`;
+ if(fx==="orb")return `<span class="td-p orb" style="left:${x}%;top:${y}%;width:${w}%;margin-left:-${w/2}%;${v}"><img src="${TD_DIR}props/${f}.webp" alt="" draggable="false"></span>`;
+ return `<span class="td-p ${fx}" style="left:${px}%;top:${y}%;width:${w}%;margin-left:-${w/2}%;${v}"><img src="${TD_DIR}props/${f}.webp" alt="" draggable="false"></span>`}
+function tdScene(){
+ const sm=b=>b.smoke?[0,1,2].map(i=>{const x=b.flip?100-b.smoke[0]:b.smoke[0];return `<i class="td-smoke" style="left:${x}%;top:${b.smoke[1]}%;--dl:${-i*1.7}s"></i>`}).join(""):"";
+ return `<div class="td-scene" style="background-image:url(${TD_DIR}map.webp)">${TD.map(b=>`<button class="td-b" data-td="${b.id}" aria-label="${b.name}" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;z-index:${Math.round(b.y)}"><img class="td-img${b.flip?" flip":""}" src="${TD_DIR}buildings/${b.id}.webp" alt="" draggable="false">${sm(b)}${b.props.map(pr=>tdProp(b,pr)).join("")}</button>`).join("")}</div>`}
+function tdOpen(id){const b=TD.find(x=>x.id===id);showModal(`<h2>${b.name}</h2><p>${TD_TEXT[id]}</p>`)}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-td]");if(t)tdOpen(t.dataset.td)});
 updateCurrencies();render();

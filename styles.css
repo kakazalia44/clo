@@ -69,3 +69,30 @@ select{width:100%;padding:9px;margin:4px 0 10px;background:#302018;color:#f1dfc4
 .ico-emoji{display:inline-grid;place-items:center;font-size:26px}
 
 .lot.art{grid-template-columns:96px 1fr}.lot.art .lot-img{width:96px;height:96px;background:#e6dcc4}
+
+/* ===== v0.4.0: торговая местность ===== */
+.map-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}.map-tools button{font-size:12px;padding:9px 4px}
+.td-scene{position:relative;width:100%;aspect-ratio:9/16;background-size:100% 100%;border:1px solid #553923;border-radius:10px;overflow:hidden;user-select:none;-webkit-user-select:none}
+.td-b{position:absolute;padding:0;border:0;background:none;transform:translate(-50%,-100%);-webkit-tap-highlight-color:transparent}
+.td-img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 5px #0009)}.td-img.flip{transform:scaleX(-1)}
+.td-b:active .td-img{filter:drop-shadow(0 4px 5px #0009) brightness(1.15)}
+.td-p{position:absolute;display:block;pointer-events:none}.td-p img{display:block;width:100%;height:auto;pointer-events:none}
+.td-p.sw{transform-origin:50% 0;animation:tdSwing var(--d,3s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes tdSwing{from{transform:rotate(calc(var(--a,9deg)*-1))}to{transform:rotate(var(--a,9deg))}}
+.td-p.rock{transform-origin:50% 90%;animation:tdRock var(--d,4s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes tdRock{from{transform:rotate(-7deg) translateY(0)}to{transform:rotate(7deg) translateY(-4%)}}
+.td-p.glint img{animation:tdGlint var(--d,3s) ease-in-out var(--dl,0s) infinite}
+@keyframes tdGlint{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.14);filter:brightness(1.55) drop-shadow(0 0 5px #fff8)}}
+.td-p.flip img{animation:tdFlip var(--d,3.4s) ease-in-out var(--dl,0s) infinite}
+@keyframes tdFlip{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.08)}}
+.td-p.pop{opacity:0;animation:tdPop var(--d,9s) ease-out var(--dl,0s) infinite}
+@keyframes tdPop{0%,62%{opacity:0;transform:translate(0,0) scale(.5) rotate(0)}68%{opacity:1}100%{opacity:0;transform:translate(70%,-420%) scale(1) rotate(300deg)}}
+.td-p.slide{opacity:0;animation:tdSlide var(--d,7s) ease-in var(--dl,0s) infinite}
+@keyframes tdSlide{0%,55%{opacity:0;transform:translate(0,0)}60%{opacity:1}100%{opacity:0;transform:translate(170%,170%)}}
+.td-p.orb{aspect-ratio:1;animation:tdOx var(--d,14s) ease-in-out var(--dl,0s) infinite alternate}
+.td-p.orb img{width:100%;height:100%;object-fit:contain;animation:tdOy var(--d,14s) ease-in-out calc(var(--dl,0s) - var(--d,14s)/2) infinite alternate}
+@keyframes tdOx{from{transform:translateX(calc(var(--rx,600%)*-1))}to{transform:translateX(var(--rx,600%))}}
+@keyframes tdOy{from{transform:translateY(calc(var(--ry,300%)*-1)) rotate(-6deg)}to{transform:translateY(var(--ry,300%)) rotate(6deg)}}
+.td-smoke{position:absolute;width:9%;aspect-ratio:1;margin-left:-4.5%;border-radius:50%;background:radial-gradient(#e8e2d8cc,#9a948a66 55%,#0000 72%);opacity:0;pointer-events:none;animation:tdSmoke 5.1s linear var(--dl,0s) infinite}
+@keyframes tdSmoke{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:.75}100%{opacity:0;transform:translate(60%,-330%) scale(1.9)}}
+@media(prefers-reduced-motion:reduce){.td-p,.td-p img,.td-smoke{animation:none!important}.td-p.pop,.td-p.slide{display:none}}
