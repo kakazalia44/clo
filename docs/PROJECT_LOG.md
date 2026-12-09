@@ -93,12 +93,12 @@
 - **Подпись:** один постоянный ключ `android/kloshi.keystore` (пароль в `build.gradle` публичный). Без постоянного ключа обновление не ставится («приложение не установлено»). Для Google Play ключ нужно заменить на приватный в GitHub Secrets.
 - **Иконка:** `android/app/src/main/res/mipmap-*` (диск Клошкоина на тёмном фоне), исходник 512 px — `assets/ui/app_icon_512.png`.
 - **Выпуск:** workflow публикует релиз `latest` с файлом `Kloshi-<версия>-b<номер>.apk`; ссылка `github.com/kakazalia44/clo/releases/latest`. APK скачивается напрямую, без zip.
-- Новый workflow лежит в `docs/build-apk.new.yml` и **ещё не включён**: файлы в `.github/workflows/` меняются только с правом Workflows. Его нужно положить поверх `.github/workflows/build-apk.yml`.
+- Workflow `.github/workflows/build-apk.yml` включён (2026-12-09). Файлы в `.github/workflows/` меняются только с правом Workflows.
 - Первая установка после смены ключа: старую версию нужно удалить с телефона. Сохранение игры при этом стирается (экспорта сохранения пока нет).
 
 ## 8. Известные проблемы
 
-1. **Сборка APK падает** (исправление готово в `docs/build-apk.new.yml`, см. 7а). `build-apk.yml` копирует `*.jpg` из корня, а JPG перенесены в `assets/source/`; папка `assets/` в APK не попадает. Правка: строка копирования → `cp -r index.html game.js styles.css assets android/app/src/main/assets/`, в `paths` заменить `'*.jpg'` на `'assets/**'`. Нужны права на файлы в `.github/workflows`.
+1. **Сборка APK падает** (исправлено, см. 7а). `build-apk.yml` копирует `*.jpg` из корня, а JPG перенесены в `assets/source/`; папка `assets/` в APK не попадает. Правка: строка копирования → `cp -r index.html game.js styles.css assets android/app/src/main/assets/`, в `paths` заменить `'*.jpg'` на `'assets/**'`. Нужны права на файлы в `.github/workflows`.
 2. Цикл игры не замкнут: валюты статичны, расходники (100 клошей, 6×10 колб) не пополняются, клоши некуда девать.
 3. Колба не влияет на результат: всегда «Клош зомби» или «Клош вампир» по части.
 4. Портал слишком лёгкий: части не исчезают, нет штрафа и итога; по спецификации должен быть свайп-клинок.
