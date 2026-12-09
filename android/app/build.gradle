@@ -2,6 +2,12 @@ plugins {
     id 'com.android.application'
 }
 
+// Версия и название приходят из CI (-PappVersionName, -PappVersionCode, -PappName).
+// Источник правды — константа GAME в начале game.js.
+def vName = project.findProperty('appVersionName') ?: '0.2.0'
+def vCode = (project.findProperty('appVersionCode') ?: '1').toInteger()
+def appLabel = project.findProperty('appName') ?: 'Алхимическая лавка: Клоши'
+
 android {
     namespace 'ru.klo.closhi'
     compileSdk 35
@@ -10,7 +16,34 @@ android {
         applicationId 'ru.klo.closhi'
         minSdk 23
         targetSdk 28
-        versionCode 1
-        versionName '0.1.01'
+        versionCode vCode
+        versionName vName
+        manifestPlaceholders = [appLabel: appLabel]
+    }
+
+    // Один и тот же ключ для всех сборок, иначе Android не даёт обновить приложение поверх старого.
+    // Ключ лежит в репозитории: для личной раздачи APK это приемлемо, для Google Play — нет.
+    signingConfigs {
+        kloshi {
+            storeFile file('../kloshi.keystore')
+            storePassword 'kloshi-public'
+            keyAlias 'kloshi'
+            keyPassword 'kloshi-public'
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.kloshi
+            minifyEnabled false
+        }
+        debug {
+            signingConfig signingConfigs.kloshi
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
     }
 }

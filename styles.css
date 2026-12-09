@@ -15,3 +15,4 @@
 .portal-field{background-size:cover;background-position:center}.portal-field{background-image:linear-gradient(#0006,#0008),url(assets/bg/bg_rotting_swamp.webp)}.portal-field.vampire{background-image:linear-gradient(#0006,#0008),url(assets/bg/bg_abandoned_hall.webp)}
 .flying-part{display:flex;flex-direction:column;align-items:center;padding:6px 8px;border-radius:14px}.flying-part img{width:54px;height:54px;object-fit:contain;pointer-events:none}.flying-part small{font-size:9px}
 select{width:100%;padding:9px;margin:4px 0 10px;background:#302018;color:#f1dfc4;border:1px solid #785337;border-radius:8px;font:inherit}
+#ver{font-size:9px;opacity:.55;margin-left:4px}

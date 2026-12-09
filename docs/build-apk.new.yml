@@ -1,0 +1,81 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'game.js'
+      - 'styles.css'
+      - 'assets/**'
+      - 'android/**'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Read version from game.js
+        id: ver
+        run: |
+          V=$(grep -oP 'version:"\K[^"]+' game.js | head -1)
+          N=$(grep -oP 'name:"\K[^"]+' game.js | head -1)
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "name=$N" >> "$GITHUB_OUTPUT"
+      - name: Prepare web assets
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp -r index.html game.js styles.css assets android/app/src/main/assets/
+          rm -rf android/app/src/main/assets/assets/source
+      - name: Build signed APK
+        working-directory: android
+        run: >
+          gradle --no-daemon assembleRelease
+          -PappVersionName="${{ steps.ver.outputs.version }}"
+          -PappVersionCode="${{ github.run_number }}"
+          -PappName="${{ steps.ver.outputs.name }}"
+      - name: Name the APK
+        id: apk
+        run: |
+          F="Kloshi-${{ steps.ver.outputs.version }}-b${{ github.run_number }}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$F"
+          echo "file=$F" >> "$GITHUB_OUTPUT"
+      - name: Publish release (latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest -y --cleanup-tag || true
+          gh release create latest "${{ steps.apk.outputs.file }}" \
+            --target "${{ github.sha }}" --latest \
+            --title "${{ steps.ver.outputs.name }} ${{ steps.ver.outputs.version }} (сборка ${{ github.run_number }})" \
+            --notes "APK скачивается напрямую, без архива. Ставится поверх предыдущей версии."
+      - name: Upload APK (artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kloshi-Android
+          path: ${{ steps.apk.outputs.file }}
+          if-no-files-found: error
+          retention-days: 30
