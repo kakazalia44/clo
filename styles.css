@@ -134,3 +134,8 @@ select{width:100%;padding:9px;margin:4px 0 10px;background:#302018;color:#f1dfc4
 .cy-mini{position:absolute;right:8px;bottom:8px;z-index:40;display:grid;grid-template-columns:repeat(3,14px);gap:3px;padding:5px;border-radius:8px;background:#21150ecc;border:1px solid #bd8c4c}
 .cy-mini i{width:14px;height:14px;border-radius:3px;background:#4a3524}.cy-mini i.on{background:#f2c744}
 .td-zoom{top:56px}
+
+/* ===== v0.5.1: весь город одной сценой ===== */
+.cy-all-scene{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.cy-all-scene i{display:block;background-size:100% 100%;background-repeat:no-repeat}
+.cy-toggle{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:50;font-size:12px;padding:7px 12px;border-radius:12px;border:1px solid #bd8c4c;background:#21150edd;color:#f3d9a4}

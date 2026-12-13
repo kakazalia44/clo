@@ -1,5 +1,5 @@
 // Единый источник названия и версии. CI берёт отсюда версию APK (см. docs/PROJECT_LOG.md).
-const GAME={name:"Алхимическая лавка: Клоши",version:"0.5.0"};
+const GAME={name:"Алхимическая лавка: Клоши",version:"0.5.1"};
 document.title=GAME.name;{const v=document.getElementById("ver");if(v)v.textContent="v"+GAME.version}
 const PARTS={zombie:["Гнилой палец зомби","Зуб зомби","Лоскут кожи со швами","Глаз в банке","Оторванное ухо зомби"],vampire:["Клык вампира","Лоскут плаща вампира","Перстень с рубином","Сфера чёрной крови","Голова летучей мыши"]};
 const VESSELS=["Янтарная склянка с глазом","Зелёная двойная колба","Синяя витая ампула с биркой","Склянка с проволокой и черепом","Голубая ампула со спиралью","Красная колба с сургучом"];
@@ -143,7 +143,7 @@ function tdSetZoom(z,cx,cy){const v=$("#tdView"),sc=$("#tdScene");if(!v||!sc)ret
  document.addEventListener("touchend",e=>{if(e.touches.length<2)d0=0});
  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-zoom]");if(b)tdSetZoom(tdZoom*(b.dataset.zoom==="in"?1.5:1/1.5))})})();
 /* ===== v0.5.0: карта мира (5 меток), рынок и Клошвиль (3×3 района) ===== */
-let mapView="world",cityTile=1,cityAnim="";
+let mapView="world",cityTile=1,cityAnim="",cityAll=false;
 const CITY_DIR="assets/city/";
 const WORLD=[
 {id:"city",name:"Клошвиль",x:50,y:15,r:54,img:"marker_city.webp"},
@@ -158,20 +158,23 @@ function worldView(){
  return `<div class="wm"><div class="wm-bg"></div><svg class="wm-roads" viewBox="0 0 100 100" preserveAspectRatio="none">${roads}</svg>${ms}<button class="chip wm-coll" data-action="collection">📖 Коллекция</button></div>`}
 function marketView(){return `<div class="td-wrap"><div class="td-view" id="tdView">${tdScene()}</div><div class="td-zoom"><button data-zoom="out" aria-label="Уменьшить">−</button><button data-zoom="in" aria-label="Приблизить">+</button></div><button class="wm-back" data-mapview="world">← Карта</button></div>`}
 function cityView(){
+ if(cityAll)return cityAllView();
  const n=cityTile,r=Math.floor(n/3),c=n%3;
  const nb={up:r>0?n-3:-1,down:r<2?n+3:-1,left:c>0?n-1:-1,right:c<2?n+1:-1},sym={up:"▲",down:"▼",left:"◀",right:"▶"};
  const arr=Object.entries(nb).filter(([,v])=>v>=0).map(([d,v])=>`<button class="cy-arr ${d}" data-city="${v}" aria-label="Район">${sym[d]}</button>`).join("");
  const mini=Array.from({length:9},(_,i)=>`<i class="${i===n?"on":""}" data-city="${i}"></i>`).join("");
  const an=cityAnim;cityAnim="";
- return `<div class="td-wrap"><div class="td-view" id="tdView"><div class="td-scene cy-scene ${an}" id="tdScene" style="background-image:url(${CITY_DIR}tile_0${n+1}.webp)"></div></div><div class="td-zoom"><button data-zoom="out" aria-label="Уменьшить">−</button><button data-zoom="in" aria-label="Приблизить">+</button></div><button class="wm-back" data-mapview="world">← Карта</button>${arr}<div class="cy-mini">${mini}</div></div>`}
+ return `<div class="td-wrap"><div class="td-view" id="tdView"><div class="td-scene cy-scene ${an}" id="tdScene" style="background-image:url(${CITY_DIR}tile_0${n+1}.webp)"></div></div><div class="td-zoom"><button data-zoom="out" aria-label="Уменьшить">−</button><button data-zoom="in" aria-label="Приблизить">+</button></div><button class="wm-back" data-mapview="world">← Карта</button><button class="cy-toggle" data-cityall="1">Весь город</button>${arr}<div class="cy-mini">${mini}</div></div>`}
+function cityAllView(){tdZoom=2;const tiles=Array.from({length:9},(_,i)=>`<i data-city="${i}" style="background-image:url(${CITY_DIR}tile_0${i+1}.webp)"></i>`).join("");setTimeout(()=>{const v=$("#tdView"),s=$("#tdScene");if(v&&s)v.scrollLeft=(s.clientWidth-v.clientWidth)/2},0);return `<div class="td-wrap"><div class="td-view" id="tdView"><div class="td-scene cy-all-scene" id="tdScene" style="width:200%">${tiles}</div></div><div class="td-zoom"><button data-zoom="out" aria-label="Уменьшить">−</button><button data-zoom="in" aria-label="Приблизить">+</button></div><button class="wm-back" data-mapview="world">← Карта</button><button class="cy-toggle" data-cityall="0">Районы</button></div>`}
 document.addEventListener("click",e=>{
- const t=e.target.closest&&e.target.closest("[data-world],[data-mapview],[data-city],[data-hunt]");if(!t)return;
+ const t=e.target.closest&&e.target.closest("[data-world],[data-mapview],[data-city],[data-hunt],[data-cityall]");if(!t)return;
  if(t.dataset.world){const id=t.dataset.world;
   if(id==="city"){mapView="city";cityTile=1;cityAnim="in-fade";render()}
   else if(id==="market"){mapView="market";render()}
   else if(id==="hunt"){showModal(`<h2>🎯 Охота</h2><p>Куда отправимся за частями существ?</p><div class="modal-actions"><button data-hunt="zombie">🧟 Гнилые топи</button><button data-hunt="vampire">🦇 Чертог</button></div>`);document.querySelectorAll("#modalRoot [data-hunt]").forEach(b=>b.addEventListener("click",()=>{$("#modalRoot").innerHTML="";state.portalKind=b.dataset.hunt;setScreen("portal")}))}
   else showModal("<h2>???</h2><p>Дорога туда ещё не проложена. Картограф уверяет, что дальше только слухи и грибы.</p>")}
- else if(t.dataset.mapview){mapView=t.dataset.mapview;render()}
+ else if(t.dataset.cityall!==undefined){cityAll=t.dataset.cityall==="1";cityAnim="in-fade";render()}
+ else if(t.dataset.mapview){mapView=t.dataset.mapview;cityAll=false;render()}
 
- else if(t.dataset.city!==undefined){const v=+t.dataset.city,o=cityTile;if(v===o)return;cityAnim=v===o+1&&v%3>0?"in-right":v===o-1&&o%3>0?"in-left":v===o+3?"in-down":v===o-3?"in-up":"in-fade";cityTile=v;render()}});
+ else if(t.dataset.city!==undefined){const v=+t.dataset.city,o=cityTile;if(cityAll){cityAll=false;cityTile=v;cityAnim="in-fade";render();return}if(v===o)return;cityAnim=v===o+1&&v%3>0?"in-right":v===o-1&&o%3>0?"in-left":v===o+3?"in-down":v===o-3?"in-up":"in-fade";cityTile=v;render()}});
 updateCurrencies();render();
