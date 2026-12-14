@@ -1,5 +1,5 @@
 // Единый источник названия и версии. CI берёт отсюда версию APK (см. docs/PROJECT_LOG.md).
-const GAME={name:"Алхимическая лавка: Клоши",version:"0.5.2"};
+const GAME={name:"Алхимическая лавка: Клоши",version:"0.5.3"};
 document.title=GAME.name;{const v=document.getElementById("ver");if(v)v.textContent="v"+GAME.version}
 const PARTS={zombie:["Гнилой палец зомби","Зуб зомби","Лоскут кожи со швами","Глаз в банке","Оторванное ухо зомби"],vampire:["Клык вампира","Лоскут плаща вампира","Перстень с рубином","Сфера чёрной крови","Голова летучей мыши"]};
 const VESSELS=["Янтарная склянка с глазом","Зелёная двойная колба","Синяя витая ампула с биркой","Склянка с проволокой и черепом","Голубая ампула со спиралью","Красная колба с сургучом"];
@@ -157,14 +157,22 @@ function worldView(){
  const ms=WORLD.map(m=>`<button class="wm-m${m.stub?" stub":""}" data-world="${m.id}" style="left:${m.x}%;top:${m.y}%;--r:${m.r}px"><span class="wm-disc">${m.stub?"?":`<img src="${CITY_DIR}${m.img}" alt="" draggable="false">`}</span><span class="wm-name">${m.name}</span></button>`).join("");
  return `<div class="wm"><div class="wm-bg"></div><svg class="wm-roads" viewBox="0 0 100 100" preserveAspectRatio="none">${roads}</svg>${ms}<button class="chip wm-coll" data-action="collection">📖 Коллекция</button></div>`}
 function marketView(){return `<div class="td-wrap"><div class="td-view" id="tdView">${tdScene()}</div><div class="td-zoom"><button data-zoom="out" aria-label="Уменьшить">−</button><button data-zoom="in" aria-label="Приблизить">+</button></div><button class="wm-back" data-mapview="world">← Карта</button></div>`}
-function cityView(){return `<div class="td-wrap"><div class="td-view" id="tdView"><div class="td-scene cy-scene" id="tdScene" style="background-image:url(${CITY_DIR}city.webp)"></div></div><div class="td-zoom"><button data-zoom="out" aria-label="Уменьшить">−</button><button data-zoom="in" aria-label="Приблизить">+</button></div><button class="wm-back" data-mapview="world">← Карта</button></div>`}
+/* дома города: x,y — центр участка (%), w — ширина дома (% сцены); низ дома чуть ниже центра участка */
+const CITY_B=[
+{id:"imp",name:"Дом бесов-бухгалтеров",x:20.1,y:14.5,w:11.5,txt:"Здесь считают всё, включая ваши долги. Счёты на крыше не простаивают ни ночью, ни днём."},
+{id:"skeleton",name:"Костница скелетов",x:80.5,y:14.4,w:11.5,txt:"Стропила из рёбер, колокольчики из мелких косточек. Соседи жалуются на звон по ночам."},
+{id:"zombie",name:"Хижина зомби",x:14.9,y:23.1,w:11.5,txt:"Крыша заплатана чем попало и держится из принципа. Внутри пахнет, но жильцов всё устраивает."},
+{id:"vampire",name:"Склеп-особняк вампиров",x:85.6,y:23,w:11.5,txt:"Шторы всегда задёрнуты. Ключа у вас нет и не будет."}];
+function cityHouses(){return CITY_B.map(b=>`<button class="td-b cb" data-cb="${b.id}" aria-label="${b.name}" style="left:${b.x}%;top:${b.y+3.4}%;width:${b.w}%;z-index:${Math.round(b.y)}"><img class="td-img" src="${CITY_DIR}buildings/${b.id}.webp" alt="" draggable="false"></button>`).join("")}
+function cityView(){return `<div class="td-wrap"><div class="td-view" id="tdView"><div class="td-scene cy-scene" id="tdScene" style="background-image:url(${CITY_DIR}city.webp)">${cityHouses()}</div></div><div class="td-zoom"><button data-zoom="out" aria-label="Уменьшить">−</button><button data-zoom="in" aria-label="Приблизить">+</button></div><button class="wm-back" data-mapview="world">← Карта</button></div>`}
 document.addEventListener("click",e=>{
- const t=e.target.closest&&e.target.closest("[data-world],[data-mapview]");if(!t)return;
+ const t=e.target.closest&&e.target.closest("[data-world],[data-mapview],[data-cb]");if(!t)return;
  if(t.dataset.world){const id=t.dataset.world;
   if(id==="city"){mapView="city";render()}
   else if(id==="market"){mapView="market";render()}
   else if(id==="hunt"){showModal(`<h2>🎯 Охота</h2><p>Куда отправимся за частями существ?</p><div class="modal-actions"><button data-hunt="zombie">🧟 Гнилые топи</button><button data-hunt="vampire">🦇 Чертог</button></div>`);document.querySelectorAll("#modalRoot [data-hunt]").forEach(b=>b.addEventListener("click",()=>{$("#modalRoot").innerHTML="";state.portalKind=b.dataset.hunt;setScreen("portal")}))}
   else showModal("<h2>???</h2><p>Дорога туда ещё не проложена. Картограф уверяет, что дальше только слухи и грибы.</p>")}
+ else if(t.dataset.cb){const b=CITY_B.find(x=>x.id===t.dataset.cb);showModal(`<h2>${b.name}</h2><p>${b.txt}</p>`)}
  else if(t.dataset.mapview){mapView=t.dataset.mapview;render()}
 
 });
