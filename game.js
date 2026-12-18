@@ -1,5 +1,5 @@
 // Единый источник названия и версии. CI берёт отсюда версию APK (см. docs/PROJECT_LOG.md).
-const GAME={name:"Алхимическая лавка: Клоши",version:"0.6.0"};
+const GAME={name:"Алхимическая лавка: Клоши",version:"0.6.1"};
 document.title=GAME.name;{const v=document.getElementById("ver");if(v)v.textContent="v"+GAME.version}
 const PARTS={zombie:["Гнилой палец зомби","Зуб зомби","Лоскут кожи со швами","Глаз в банке","Оторванное ухо зомби"],vampire:["Клык вампира","Лоскут плаща вампира","Перстень с рубином","Сфера чёрной крови","Голова летучей мыши"]};
 const VESSELS=["Янтарная склянка с глазом","Зелёная двойная колба","Синяя витая ампула с биркой","Склянка с проволокой и черепом","Голубая ампула со спиралью","Красная колба с сургучом"];
@@ -9,14 +9,14 @@ const PART_IMG={zombie:["zombie_01_finger","zombie_02_tooth","zombie_03_skin_pat
 const VIAL_IMG=["vial_01_amber_eye","vial_02_green_gourd","vial_03_blue_spiral_tag","vial_04_purple_skull","vial_05_cyan_helix","vial_06_crimson_wax"].map(n=>`assets/vials/${n}.webp`);
 const ICON={};PARTS.zombie.forEach((n,i)=>ICON[n]=PART_IMG.zombie[i]);PARTS.vampire.forEach((n,i)=>ICON[n]=PART_IMG.vampire[i]);VESSELS.forEach((n,i)=>ICON[n]=VIAL_IMG[i]);
 const ico=n=>ICON[n]?`<img class="ico" src="${ICON[n]}" alt="">`:(ARTI[n]?`<span class="ico ico-emoji">${ARTI[n]}</span>`:"");
-const DEFAULT={version:1,currency:{barter:20,sausage:10,papers:15,kloshoin:1000,diamonds:1},bag:{emptyCloche:100,vessels:Object.fromEntries(VESSELS.map(x=>[x,10])),parts:{},cloches:{},trash:0},collection:{zombie:false,vampire:false},screen:"shop"};
+const DEFAULT={version:1,currency:{barter:20,sausage:10,papers:15,kloshoin:1000,diamonds:1},bag:{emptyCloche:100,vessels:Object.fromEntries(VESSELS.map(x=>[x,10])),parts:{},cloches:{},trash:0},collection:{zombie:false,vampire:false},screen:"map"};
 let state;try{state={...DEFAULT,...JSON.parse(localStorage.getItem("clo-save")||"{}")};state.currency={...DEFAULT.currency,...state.currency};state.bag={...DEFAULT.bag,...state.bag};state.bag.vessels={...DEFAULT.bag.vessels,...state.bag.vessels};state.bag.parts=state.bag.parts||{};state.bag.cloches=state.bag.cloches||{};state.collection={...DEFAULT.collection,...state.collection}}catch(e){state=structuredClone(DEFAULT)}
-if(state.screen==="bag")state.screen="vault";
+if(state.screen==="bag")state.screen="vault";if(state.screen==="shop")state.screen="map";
 const $=s=>document.querySelector(s);const save=()=>{localStorage.setItem("clo-save",JSON.stringify(state));updateCurrencies()};function updateCurrencies(){for(const k of Object.keys(state.currency))$("#"+k).textContent=state.currency[k]}
 function setScreen(s){if(s==="map")mapView="world";state.screen=s;document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.screen===s));render();save()}
 document.querySelectorAll(".bottom-nav button").forEach(b=>b.addEventListener("click",()=>setScreen(b.dataset.screen)));
 function title(t){$("#screenTitle").textContent=t}
-function render(){const root=$("#screen"),s=state.screen,T={shop:["Лавка",shop],portal:["Портал",portal],lab:["Лаба",labScreen],vault:["Склад",bag],map:["Карта",map]},[t,f]=T[s]||T.shop;if(s!=="portal")stopPortal();title(t);root.className="screen"+(s==="shop"?" shop-on":"")+(s==="map"?" map-on":"");root.innerHTML=f();bind()}
+function render(){document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.screen===state.screen));const root=$("#screen"),s=state.screen,T={shop:["Лавка",shop],portal:["Портал",portal],lab:["Лаба",labScreen],vault:["Склад",bag],map:["Карта",map]},[t,f]=T[s]||T.shop;if(s!=="portal")stopPortal();title(t);root.className="screen"+(s==="shop"?" shop-on":"")+(s==="map"?" map-on":"");root.innerHTML=f();bind()}
 function shop(){return `<div class="stage-wrap"><div class="stage"><img class="layer bg" src="assets/shop/bg.webp" alt="Полки лавки"><img class="layer owner" src="assets/shop/owner.webp" alt="Хозяин лавки"><div class="deal"><button class="frame" data-action="trade"><img src="assets/ui/05_char_graveyard_keeper.webp" alt="Посетитель"></button><button class="frame" data-action="trade"><img src="assets/ui/03_item_cloche_black_bag.webp" alt="Предмет"></button></div><img class="layer counter" src="assets/shop/counter.webp" alt="Прилавок"><button class="chip" style="left:4%;bottom:5%" data-action="lab">⚗️ Лаба</button><button class="chip" style="right:4%;bottom:5%" data-action="computer">🖥️ Клошито</button><button class="chip" style="right:4%;top:2%" data-action="collection">📖 Коллекция</button></div></div>`}
 function map(){tdZoom=1;if(mapView==="interior"){title(CITY_B.find(x=>x.id===inHouse).name);return interiorView()}if(mapView==="market"){title("Рынок");return marketView()}if(mapView==="city"){title("Клошвиль");return cityView()}title("Карта");return worldView()}
 function bag(){const rows=[["Пустые клоши",state.bag.emptyCloche]];for(const [n,q] of Object.entries(state.bag.vessels))rows.push([n,q]);for(const kind of ["zombie","vampire"])for(const n of PARTS[kind])rows.push([n,state.bag.parts[n]||0]);rows.push(["💩 Мусор",state.bag.trash]);for(const [n,q] of Object.entries(state.bag.cloches))rows.push([n,q]);for(const [n,q] of Object.entries(state.bag.artifacts||{}))rows.push(["🌟 "+n,q]);return `<h2 class="section-title">Склад</h2><div class="tabs"><button class="secondary" data-action="collection">📖 Коллекция</button><button class="secondary" data-action="lab">⚗️ В лабораторию</button></div><div class="panel">${rows.map(([n,q])=>`<div class="item-row"><span>${ico(n)}${n}</span><span><b class="qty">${q}</b> ${n.startsWith("Клош ")&&q>0?`<button class="secondary" data-action="disassemble" data-name="${n}">Разобрать</button>`:""}</span></div>`).join("")}</div>`}
@@ -149,12 +149,12 @@ const WORLD=[
 {id:"city",name:"Клошвиль",x:50,y:15,r:54,img:"marker_city.webp"},
 {id:"market",name:"Рынок",x:26,y:41,r:46,img:"marker_market.webp"},
 {id:"hunt",name:"Охота",x:74,y:41,r:46,img:"marker_hunt.webp"},
-{id:"s1",name:"???",x:26,y:68,r:46,stub:1},
+{id:"shop",name:"Лавка",x:26,y:68,r:46,emoji:"🏚️"},
 {id:"s2",name:"???",x:74,y:68,r:46,stub:1}];
 const WORLD_ROADS=[[50,15,26,41],[50,15,74,41],[26,41,74,41],[26,41,26,68],[74,41,74,68],[26,68,74,68]];
 function worldView(){
  const roads=WORLD_ROADS.map(([a,b,c,d])=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`).join("");
- const ms=WORLD.map(m=>`<button class="wm-m${m.stub?" stub":""}" data-world="${m.id}" style="left:${m.x}%;top:${m.y}%;--r:${m.r}px"><span class="wm-disc">${m.stub?"?":`<img src="${CITY_DIR}${m.img}" alt="" draggable="false">`}</span><span class="wm-name">${m.name}</span></button>`).join("");
+ const ms=WORLD.map(m=>`<button class="wm-m${m.stub?" stub":""}" data-world="${m.id}" style="left:${m.x}%;top:${m.y}%;--r:${m.r}px"><span class="wm-disc">${m.stub?"?":m.emoji?`<i class="wm-emo">${m.emoji}</i>`:`<img src="${CITY_DIR}${m.img}" alt="" draggable="false">`}</span><span class="wm-name">${m.name}</span></button>`).join("");
  return `<div class="wm"><div class="wm-bg"></div><svg class="wm-roads" viewBox="0 0 100 100" preserveAspectRatio="none">${roads}</svg>${ms}<button class="chip wm-coll" data-action="collection">📖 Коллекция</button></div>`}
 function marketView(){return `<div class="td-wrap"><div class="td-view" id="tdView">${tdScene()}</div><div class="td-zoom"><button data-zoom="out" aria-label="Уменьшить">−</button><button data-zoom="in" aria-label="Приблизить">+</button></div><button class="wm-back" data-mapview="world">← Карта</button></div>`}
 /* дома города: x,y — центр участка (%), w — ширина дома (% сцены); низ дома чуть ниже центра участка */
@@ -169,6 +169,7 @@ document.addEventListener("click",e=>{
  const t=e.target.closest&&e.target.closest("[data-world],[data-mapview],[data-cb]");if(!t)return;
  if(t.dataset.world){const id=t.dataset.world;
   if(id==="city"){mapView="city";render()}
+  else if(id==="shop"){mapView="world";setScreen("shop")}
   else if(id==="market"){mapView="market";render()}
   else if(id==="hunt"){showModal(`<h2>🎯 Охота</h2><p>Куда отправимся за частями существ?</p><div class="modal-actions"><button data-hunt="zombie">🧟 Гнилые топи</button><button data-hunt="vampire">🦇 Чертог</button></div>`);document.querySelectorAll("#modalRoot [data-hunt]").forEach(b=>b.addEventListener("click",()=>{$("#modalRoot").innerHTML="";state.portalKind=b.dataset.hunt;setScreen("portal")}))}
   else showModal("<h2>???</h2><p>Дорога туда ещё не проложена. Картограф уверяет, что дальше только слухи и грибы.</p>")}
