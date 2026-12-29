@@ -162,3 +162,7 @@ select{width:100%;padding:9px;margin:4px 0 10px;background:#302018;color:#f1dfc4
 @keyframes kdSpark{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.15)}}
 .kd-info{display:flex;justify-content:space-between;margin:10px 4px 6px;font-size:13px}.kd-set{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.kd-set button{padding:8px 6px;font-size:13px}
 @media(prefers-reduced-motion:reduce){.kd img,.kd-fig,.kd-holo i,.kd-sparks span{animation:none}.kd-sparks span{opacity:.8}}
+/* гости лавки: выезжают из-под прилавка */
+.deal .frame{animation:visitUp .75s cubic-bezier(.2,.9,.3,1.15) both}.deal .frame:last-child{animation-delay:.3s}
+@keyframes visitUp{from{transform:translateY(115%);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.deal .frame{animation:none}}
